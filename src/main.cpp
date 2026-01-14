@@ -57,7 +57,16 @@ int main(int argc, char** argv) {
             }
         } else if (arg == "-t" || arg == "--threads") {
             if (i + 1 < argc) {
-                n_threads = std::stoi(argv[++i]);
+                try {
+                    n_threads = std::stoi(argv[++i]);
+                    if (n_threads < 0) {
+                        std::cerr << "Error: Thread count must be non-negative\n";
+                        return 1;
+                    }
+                } catch (const std::exception& e) {
+                    std::cerr << "Error: Invalid thread count: " << argv[i] << "\n";
+                    return 1;
+                }
             } else {
                 std::cerr << "Error: --threads requires a number\n";
                 return 1;

@@ -38,6 +38,8 @@ private:
     void pollX11();
     unsigned int parseModifiers(const std::string& mods);
     unsigned int parseKey(const std::string& key);
+    // Using void* to avoid including X11 headers in header file
+    // Cast to Display* in implementation
     void* m_display;
     #endif
 };

@@ -106,7 +106,9 @@ void LiveTypeApp::transcriptionThread() {
     std::vector<float> pcmf32_new;
     std::vector<float> pcmf32;
     
-    const int n_samples_step = (1e-3 * m_step_ms) * 16000;
+    // Calculate number of samples per step (16kHz sample rate)
+    const int sample_rate = 16000;
+    const int n_samples_step = static_cast<int>((m_step_ms / 1000.0) * sample_rate);
     
     while (m_running) {
         if (!m_recording) {
@@ -127,17 +129,8 @@ void LiveTypeApp::transcriptionThread() {
         
         // Optional: Use VAD to check if there's actual speech before transcribing
         // This helps avoid transcribing silence
-        std::vector<float> vad_check = pcmf32;
-        const float vad_thold = 0.5f;  // Lower threshold = more sensitive
-        const float freq_thold = 100.0f;
-        
-        bool has_speech = ::vad_simple(vad_check, 16000, 1000, vad_thold, freq_thold, false);
-        
-        if (!has_speech && pcmf32.size() > 16000) {
-            // No speech detected in last second, but we have audio
-            // Still transcribe (might be quiet speech or VAD threshold too high)
-            // But skip very short audio chunks
-        }
+        // Note: VAD check is currently disabled, but could be enabled to skip silent segments
+        // Example: bool has_speech = ::vad_simple(pcmf32, 16000, 1000, 0.5f, 100.0f, false);
         
         // Transcribe
         std::string text = m_transcription.transcribe(pcmf32, m_language);
@@ -155,8 +148,16 @@ void LiveTypeApp::transcriptionThread() {
                 filtered_text.replace(pos, 2, " ");
             }
             // Trim whitespace
-            filtered_text.erase(0, filtered_text.find_first_not_of(" \t\n\r"));
-            filtered_text.erase(filtered_text.find_last_not_of(" \t\n\r") + 1);
+            size_t start = filtered_text.find_first_not_of(" \t\n\r");
+            if (start != std::string::npos) {
+                filtered_text.erase(0, start);
+            } else {
+                filtered_text.clear();
+            }
+            size_t end = filtered_text.find_last_not_of(" \t\n\r");
+            if (end != std::string::npos) {
+                filtered_text.erase(end + 1);
+            }
             
             // Only type if we have meaningful text (more than 1 character)
             if (!filtered_text.empty() && filtered_text.length() > 1) {

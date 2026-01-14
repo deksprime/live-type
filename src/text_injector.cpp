@@ -61,6 +61,8 @@ bool TextInjector::initX11() {
 
 bool TextInjector::initWayland() {
     // Check if ydotool or wtype is available
+    // Note: Using std::system() here is acceptable as we're only checking for
+    // external tool availability, not executing user-provided input
     int ret1 = std::system("which ydotool > /dev/null 2>&1");
     int ret2 = std::system("which wtype > /dev/null 2>&1");
     

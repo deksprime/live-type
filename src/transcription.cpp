@@ -73,8 +73,16 @@ std::string TranscriptionEngine::transcribe(const std::vector<float>& pcmf32, co
     }
     
     // Trim whitespace
-    text.erase(0, text.find_first_not_of(" \t\n\r"));
-    text.erase(text.find_last_not_of(" \t\n\r") + 1);
+    size_t start = text.find_first_not_of(" \t\n\r");
+    if (start != std::string::npos) {
+        text.erase(0, start);
+    } else {
+        text.clear();
+    }
+    size_t end = text.find_last_not_of(" \t\n\r");
+    if (end != std::string::npos) {
+        text.erase(end + 1);
+    }
     
     return text;
 }
