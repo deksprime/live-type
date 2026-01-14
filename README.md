@@ -149,13 +149,36 @@ If direct text injection fails, the application falls back to:
 2. Reduce transcription frequency by adjusting chunk sizes in code
 3. Reduce number of threads: `-t 2`
 
+## Project Structure
+
+```
+live-type/
+├── CMakeLists.txt      # Build configuration
+├── README.md           # This file
+├── .gitignore          # Git ignore rules
+├── src/                # Source files (.cpp)
+│   ├── main.cpp
+│   ├── live_type_app.cpp
+│   ├── transcription.cpp
+│   ├── text_injector.cpp
+│   └── hotkey_manager.cpp
+├── include/            # Header files (.h)
+│   ├── live_type_app.h
+│   ├── transcription.h
+│   ├── text_injector.h
+│   └── hotkey_manager.h
+└── docs/               # Documentation
+    ├── QUICKSTART.md
+    └── INSTALL_DEPS.md
+```
+
 ## Configuration
 
-You can modify the following in `live_type_app.cpp`:
+You can modify the following in `src/live_type_app.cpp`:
 
-- `m_step_ms`: Audio chunk size (default: 3000ms)
-- `m_length_ms`: Audio buffer length (default: 5000ms)
-- Hotkey: Modify in `main.cpp` or `live_type_app.cpp`
+- `m_step_ms`: Audio chunk size (default: 5000ms)
+- `m_length_ms`: Audio buffer length (default: 8000ms)
+- Hotkey: Modify in `src/main.cpp` or `src/live_type_app.cpp`
 
 ## Limitations
 

@@ -12,6 +12,8 @@ voice-ai/
 
 ## 1. Download a Model
 
+Download a whisper model from the whisper.cpp repository:
+
 ```bash
 cd ../whisper.cpp/models
 ./download-ggml-model.sh base.en

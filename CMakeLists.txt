@@ -56,11 +56,11 @@ endif()
 # Create the executable
 set(TARGET live-type)
 add_executable(${TARGET}
-    main.cpp
-    live_type_app.cpp
-    transcription.cpp
-    text_injector.cpp
-    hotkey_manager.cpp
+    src/main.cpp
+    src/live_type_app.cpp
+    src/transcription.cpp
+    src/text_injector.cpp
+    src/hotkey_manager.cpp
 )
 
 # Set output directory
@@ -70,9 +70,11 @@ set_target_properties(${TARGET}
         RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
 )
 
-# Add include directories for whisper.cpp headers
-# whisper target exposes its include directory, but we need to add examples directory for common.h and common-sdl.h
+# Add include directories
+# - Our project headers
+# - whisper.cpp headers (whisper target exposes its include directory, but we need examples directory for common.h and common-sdl.h)
 target_include_directories(${TARGET} PRIVATE 
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
     ${WHISPER_CPP_DIR}/examples
 )
 
