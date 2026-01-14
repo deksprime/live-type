@@ -34,7 +34,6 @@ public:
     
 private:
     void transcriptionThread();
-    void processAudioChunk();
     
     TranscriptionEngine m_transcription;
     TextInjector m_textInjector;
@@ -50,7 +49,4 @@ private:
     int m_step_ms;
     int m_length_ms;
     int m_n_threads;
-    
-    std::mutex m_text_mutex;
-    std::vector<std::string> m_pending_texts;
 };

@@ -12,7 +12,9 @@ void signalHandler(int signal) {
     if (g_app) {
         std::cout << "\nReceived signal " << signal << ", shutting down...\n";
         g_app->shutdown();
-        exit(0);
+        // Note: exit() is acceptable here as we've already cleaned up
+        // Using exit() ensures immediate termination after cleanup
+        std::exit(0);
     }
 }
 

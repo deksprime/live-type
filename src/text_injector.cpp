@@ -61,8 +61,6 @@ bool TextInjector::initX11() {
 
 bool TextInjector::initWayland() {
     // Check if ydotool or wtype is available
-    // Note: Using std::system() here is acceptable as we're only checking for
-    // external tool availability, not executing user-provided input
     int ret1 = std::system("which ydotool > /dev/null 2>&1");
     int ret2 = std::system("which wtype > /dev/null 2>&1");
     
@@ -77,20 +75,11 @@ bool TextInjector::initWayland() {
 }
 
 bool TextInjector::typeText(const std::string& text) {
-    // For now, prefer clipboard method to avoid keyboard layout issues
+    // Prefer clipboard method to avoid keyboard layout issues
     // This ensures the exact text is typed regardless of current keyboard layout
+    // Direct typing methods (typeTextX11/typeTextWayland) are available but
+    // may have issues with non-US keyboard layouts
     return typeTextFallback(text);
-    
-    // Original direct typing (commented out due to keyboard layout issues):
-    // if (!m_available) {
-    //     return typeTextFallback(text);
-    // }
-    // 
-    // if (m_is_wayland) {
-    //     return typeTextWayland(text);
-    // } else {
-    //     return typeTextX11(text);
-    // }
 }
 
 bool TextInjector::typeTextX11(const std::string& text) {
@@ -155,6 +144,7 @@ bool TextInjector::typeTextX11(const std::string& text) {
     }
     
     XCloseDisplay(display);
+    XFlush(display); // Ensure all events are sent
     return true;
 #else
     return typeTextFallback(text);
@@ -233,11 +223,10 @@ bool TextInjector::typeTextFallback(const std::string& text) {
         return true;
     }
     
-    // Last resort: try X11 direct (may not work reliably)
+    // Last resort: try X11 direct clipboard paste (may not work reliably)
     #ifdef __linux__
     Display* display = XOpenDisplay(nullptr);
     if (display) {
-        // Simple approach: try to use xclip via system even if which failed
         const char* tmpfile = "/tmp/whisper-live-type-clipboard.txt";
         std::ofstream file(tmpfile);
         if (file.is_open()) {
@@ -249,11 +238,15 @@ bool TextInjector::typeTextFallback(const std::string& text) {
             int result = std::system(cmd.c_str());
             if (result == 0) {
                 usleep(100000); // 100ms delay
-                XTestFakeKeyEvent(display, XKeysymToKeycode(display, XK_Control_L), True, 0);
-                XTestFakeKeyEvent(display, XKeysymToKeycode(display, XK_v), True, 0);
-                XTestFakeKeyEvent(display, XKeysymToKeycode(display, XK_v), False, 0);
-                XTestFakeKeyEvent(display, XKeysymToKeycode(display, XK_Control_L), False, 0);
-                XFlush(display);
+                KeyCode ctrl_key = XKeysymToKeycode(display, XK_Control_L);
+                KeyCode v_key = XKeysymToKeycode(display, XK_v);
+                if (ctrl_key != 0 && v_key != 0) {
+                    XTestFakeKeyEvent(display, ctrl_key, True, 0);
+                    XTestFakeKeyEvent(display, v_key, True, 0);
+                    XTestFakeKeyEvent(display, v_key, False, 0);
+                    XTestFakeKeyEvent(display, ctrl_key, False, 0);
+                    XFlush(display);
+                }
                 XCloseDisplay(display);
                 std::remove(tmpfile);
                 return true;
@@ -340,6 +333,7 @@ bool TextInjector::typeTextFallbackExternal(const std::string& text) {
 }
 
 unsigned int TextInjector::charToKeycode(char c) {
-    // This is a placeholder - actual implementation would map chars to keycodes
+    // Unused method - kept for potential future use
+    // Maps character to X11 keycode (placeholder implementation)
     return static_cast<unsigned int>(c);
 }
