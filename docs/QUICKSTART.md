@@ -2,12 +2,21 @@
 
 ## Prerequisites
 
-Ensure whisper.cpp is located as a sibling directory to live-type:
+Ensure whisper.cpp is located as a sibling directory to live-type. You can clone both repositories into any directory:
 
+```bash
+# Example: Clone both repositories
+mkdir -p ~/projects/voice-ai
+cd ~/projects/voice-ai
+git clone https://github.com/ggerganov/whisper.cpp.git
+git clone <your-live-type-repo-url> live-type
 ```
-voice-ai/
-├── whisper.cpp/     # whisper.cpp repository
-└── live-type/        # This repository
+
+Directory structure:
+```
+voice-ai/              # or any directory name
+├── whisper.cpp/       # whisper.cpp repository
+└── live-type/         # This repository
 ```
 
 ## 1. Download a Model
