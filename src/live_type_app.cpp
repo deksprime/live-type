@@ -96,6 +96,27 @@ void LiveTypeApp::setHotkey(const std::string& modifiers, const std::string& key
     m_hotkeyManager.start();
 }
 
+void LiveTypeApp::setPushToTalkHotkey(const std::string& modifiers, const std::string& key) {
+    m_hotkeyManager.stop();
+    m_hotkeyManager.registerPushToTalkHotkey(modifiers, key,
+        [this]() {
+            // On press: start recording immediately
+            // This will be called when key is first pressed
+            if (!m_recording) {
+                startRecording();
+            }
+        },
+        [this]() {
+            // On release: stop recording
+            // This will be called when key is released
+            if (m_recording) {
+                stopRecording();
+            }
+        }
+    );
+    m_hotkeyManager.start();
+}
+
 void LiveTypeApp::process() {
     // Main loop processes audio and handles GUI events
     // Audio processing happens in transcription thread

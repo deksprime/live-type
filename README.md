@@ -65,9 +65,20 @@ The binary will be at: `build/bin/live-type`
 
 ### Basic Usage
 
+**Toggle Mode (default):**
 ```bash
 ./build/bin/live-type -m ../whisper.cpp/models/ggml-base.en.bin
+# Press Ctrl+Shift+V to start/stop recording
 ```
+
+**Push-to-Talk Mode:**
+```bash
+./build/bin/live-type -m ../whisper.cpp/models/ggml-base.en.bin --push-to-talk "Ctrl+Shift" Insert
+# Press and hold Ctrl+Shift+Insert to record, release to stop
+```
+
+**Note:** Avoid using `Space` as the push-to-talk key as it conflicts with many system shortcuts. 
+Recommended alternatives: `Insert`, `Grave` (backtick `), `F12`, or `Backslash`.
 
 ### Command Line Options
 

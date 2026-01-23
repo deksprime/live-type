@@ -23,8 +23,11 @@ public:
     void stopRecording();
     bool isRecording() const { return m_recording; }
     
-    // Set hotkey
+    // Set toggle hotkey (press once to start, press again to stop)
     void setHotkey(const std::string& modifiers, const std::string& key);
+    
+    // Set push-to-talk hotkey (press and hold to record, release to stop)
+    void setPushToTalkHotkey(const std::string& modifiers, const std::string& key);
     
     // Main processing loop (call from main thread)
     void process();
