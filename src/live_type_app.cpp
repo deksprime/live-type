@@ -117,6 +117,41 @@ void LiveTypeApp::setPushToTalkHotkey(const std::string& modifiers, const std::s
     m_hotkeyManager.start();
 }
 
+void LiveTypeApp::setMouseButton(const std::string& button) {
+    m_mouseButtonManager.registerMouseButton(button, [this]() {
+        if (m_recording) {
+            stopRecording();
+        } else {
+            startRecording();
+        }
+    });
+    
+    if (!m_mouseButtonManager.start()) {
+        std::cerr << "Warning: Failed to start mouse button manager.\n";
+    }
+}
+
+void LiveTypeApp::setPushToTalkMouseButton(const std::string& button) {
+    m_mouseButtonManager.registerPushToTalkButton(button,
+        [this]() {
+            // On press: start recording
+            if (!m_recording) {
+                startRecording();
+            }
+        },
+        [this]() {
+            // On release: stop recording
+            if (m_recording) {
+                stopRecording();
+            }
+        }
+    );
+    
+    if (!m_mouseButtonManager.start()) {
+        std::cerr << "Warning: Failed to start mouse button manager.\n";
+    }
+}
+
 void LiveTypeApp::process() {
     // Main loop processes audio and handles GUI events
     // Audio processing happens in transcription thread
@@ -214,6 +249,7 @@ void LiveTypeApp::shutdown() {
     }
     
     m_hotkeyManager.stop();
+    m_mouseButtonManager.stop();
     
     if (m_audio) {
         m_audio->pause();

@@ -61,6 +61,7 @@ add_executable(${TARGET}
     src/transcription.cpp
     src/text_injector.cpp
     src/hotkey_manager.cpp
+    src/mouse_button_manager.cpp
 )
 
 # Set output directory
@@ -101,6 +102,10 @@ if (UNIX AND NOT APPLE AND X11_FOUND)
         target_link_libraries(${TARGET} PRIVATE ${X11_XTEST_LIB})
     endif()
 endif()
+
+# Note: Mouse button support uses Linux input subsystem (no extra libraries needed)
+# The user needs to be in the 'input' group or run with appropriate permissions
+# to access /dev/input/event* devices
 
 # Install target
 install(TARGETS ${TARGET} RUNTIME DESTINATION bin)

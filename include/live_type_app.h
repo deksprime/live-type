@@ -3,6 +3,7 @@
 #include "transcription.h"
 #include "text_injector.h"
 #include "hotkey_manager.h"
+#include "mouse_button_manager.h"
 #include "common-sdl.h"
 #include <string>
 #include <atomic>
@@ -29,6 +30,12 @@ public:
     // Set push-to-talk hotkey (press and hold to record, release to stop)
     void setPushToTalkHotkey(const std::string& modifiers, const std::string& key);
     
+    // Set toggle mouse button (click once to start, click again to stop)
+    void setMouseButton(const std::string& button);
+    
+    // Set push-to-talk mouse button (press and hold to record, release to stop)
+    void setPushToTalkMouseButton(const std::string& button);
+    
     // Main processing loop (call from main thread)
     void process();
     
@@ -41,6 +48,7 @@ private:
     TranscriptionEngine m_transcription;
     TextInjector m_textInjector;
     HotkeyManager m_hotkeyManager;
+    MouseButtonManager m_mouseButtonManager;
     
     std::unique_ptr<audio_async> m_audio;
     

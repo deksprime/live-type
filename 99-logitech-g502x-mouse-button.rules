@@ -1,0 +1,20 @@
+# udev rule for Logitech G502 X PLUS mouse button access
+# This grants access ONLY to the G502 X PLUS mouse, not all input devices
+#
+# Installation:
+#   sudo cp 99-logitech-g502x-mouse-button.rules /etc/udev/rules.d/
+#   sudo udevadm control --reload-rules
+#   sudo udevadm trigger
+#   Then replug your mouse or reboot
+
+# Logitech G502 X PLUS (Wireless via Lightspeed Receiver)
+# USB ID: 046d:c547
+SUBSYSTEM=="input", ATTRS{idVendor}=="046d", ATTRS{idProduct}=="c547", MODE="0660", GROUP="plugdev"
+
+# Logitech G502 X PLUS (Wired)
+# USB ID: 046d:c095
+SUBSYSTEM=="input", ATTRS{idVendor}=="046d", ATTRS{idProduct}=="c095", MODE="0660", GROUP="plugdev"
+
+# Alternative: Grant access to a specific user (replace 'deks' with your username)
+# SUBSYSTEM=="input", ATTRS{idVendor}=="046d", ATTRS{idProduct}=="c547", MODE="0660", OWNER="deks"
+# SUBSYSTEM=="input", ATTRS{idVendor}=="046d", ATTRS{idProduct}=="c095", MODE="0660", OWNER="deks"

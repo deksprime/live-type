@@ -71,28 +71,69 @@ The binary will be at: `build/bin/live-type`
 # Press Ctrl+Shift+V to start/stop recording
 ```
 
-**Push-to-Talk Mode:**
+**Push-to-Talk Mode (Keyboard):**
 ```bash
 ./build/bin/live-type -m ../whisper.cpp/models/ggml-base.en.bin --push-to-talk "Ctrl+Shift" Insert
 # Press and hold Ctrl+Shift+Insert to record, release to stop
 ```
 
-**Note:** Avoid using `Space` as the push-to-talk key as it conflicts with many system shortcuts. 
-Recommended alternatives: `Insert`, `Grave` (backtick `), `F12`, or `Backslash`.
+**Mouse Button Toggle:**
+```bash
+./build/bin/live-type -m ../whisper.cpp/models/ggml-base.en.bin --mouse-button BTN_SIDE
+# Click your side mouse button to start/stop recording
+```
+
+**Mouse Button Push-to-Talk:**
+```bash
+./build/bin/live-type -m ../whisper.cpp/models/ggml-base.en.bin --mouse-ptt BTN_EXTRA
+# Press and hold your extra mouse button to record, release to stop
+```
+
+**Combined (Keyboard + Mouse):**
+```bash
+./build/bin/live-type -m ../whisper.cpp/models/ggml-base.en.bin --push-to-talk "Ctrl+Shift" Insert --mouse-ptt BTN_SIDE
+# Use either keyboard or mouse button to record
+```
+
+**Note:** 
+- Avoid using `Space` as the push-to-talk key as it conflicts with many system shortcuts. 
+- Recommended keyboard alternatives: `Insert`, `Grave` (backtick `), `F12`, or `Backslash`.
+- Common mouse buttons: `BTN_SIDE`, `BTN_EXTRA`, `BTN_FORWARD`, `BTN_BACK`
+- Use `./test_mouse_buttons.sh` to identify your mouse buttons
 
 ### Command Line Options
 
 ```
--m, --model PATH      Path to whisper model (required)
--l, --language LANG   Language code (default: en)
--t, --threads N       Number of threads (default: auto)
--h, --help           Show help message
+-m, --model PATH           Path to whisper model (required)
+-l, --language LANG        Language code (default: en)
+-t, --threads N            Number of threads (default: auto)
+
+Keyboard Hotkeys:
+--toggle-key MODS KEY      Toggle hotkey (default: Ctrl+Shift V)
+--push-to-talk MODS KEY    Push-to-talk hotkey (press and hold)
+
+Mouse Buttons:
+--mouse-button BUTTON      Toggle mouse button (click to start/stop)
+--mouse-ptt BUTTON         Push-to-talk mouse button (hold to record)
+
+-h, --help                 Show help message
 ```
 
 ### Controls
 
-- **Ctrl+Shift+V** - Toggle recording (start/stop)
+- **Ctrl+Shift+V** - Toggle recording (start/stop) - default keyboard hotkey
+- **Mouse Button** - Toggle or push-to-talk (if configured)
 - **Ctrl+C** - Exit application
+
+### Identifying Mouse Buttons
+
+To find out which button names correspond to your physical mouse buttons, use the included test script:
+
+```bash
+./test_mouse_buttons.sh
+```
+
+This will show you the Linux button names (e.g., `BTN_SIDE`, `BTN_EXTRA`) as you press each button on your mouse.
 
 ## How It Works
 
@@ -152,7 +193,25 @@ If direct text injection fails, the application falls back to:
 ### Hotkey Not Working
 
 1. Ensure no other application is using Ctrl+Shift+V
-2. On Wayland, hotkey detection may be limited - consider using GUI controls instead
+2. On Wayland, hotkey detection may be limited - consider using mouse buttons instead
+
+### Mouse Button Not Working
+
+1. Check that you have permission to read the mouse device file
+2. **Recommended**: Install the device-specific udev rule (more secure):
+   ```bash
+   sudo cp 99-logitech-g502x-mouse-button.rules /etc/udev/rules.d/
+   sudo udevadm control --reload-rules
+   sudo udevadm trigger
+   ```
+   Then replug your mouse
+3. **Alternative** (less secure): Add yourself to the `input` group:
+   ```bash
+   sudo usermod -a -G input $USER
+   ```
+   ⚠️ This grants access to ALL input devices (potential keylogging risk)
+4. Use `./test_mouse_buttons.sh` to verify your button names
+5. Make sure the mouse is connected and recognized by the system
 
 ### High CPU Usage
 
